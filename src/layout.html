@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赛博蚊香 · 灯板布局工作台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132e31;--teal:#006c60;--border:#d5dfdb;--muted:#526967}
+body{margin:0;background:#edf2ef;color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif}
+header,main,footer{max-width:1320px;margin:auto;padding:0 3vw}
+header,.row,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding-block:21px}h1{margin:0;font-size:21px;letter-spacing:.4px}
+small,.note{font-size:12px;color:var(--muted)}.mark{display:flex;gap:12px;align-items:center}
+.mark svg{background:var(--teal);border-radius:12px;padding:6px}
+main{display:grid;grid-template-columns:310px 1fr;gap:18px;align-items:start}
+aside,article{background:white;border:1px solid var(--border);border-radius:18px;overflow:hidden}
+aside{padding:20px}h2{font-size:15px;margin:0 0 12px}
+button,input{font:inherit;color:inherit}
+button,.file{cursor:pointer;border:1px solid var(--border);border-radius:8px;background:white;padding:8px 14px;font-weight:600}
+button:hover,.file:hover{border-color:#13887e;background:#e6f4ed}button:disabled{opacity:.46;cursor:not-allowed}
+button.active,.primary{background:var(--teal);color:white;border-color:var(--teal)}.primary:hover{background:#055950}
+nav{gap:5px}nav button{flex:1;font-size:13px;padding:8px}
+.params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.params label{color:var(--muted);font-size:12px}.params input{display:block;width:100%;padding:6px 8px;margin-top:4px;font:15px/1.4 Consolas,monospace;border:1px solid var(--border);border-radius:7px;color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid #56c6af;outline-offset:1px}
+hr{border:0;border-top:1px solid var(--border);margin:16px 0}
+.checks{display:grid;gap:8px;font-size:13px}
+input[type=checkbox]{vertical-align:middle;margin:0 6px 0 0;accent-color:var(--teal)}
+.file{display:block;text-align:center;font-size:13px;padding:7px}.note{margin:8px 0 0;overflow-wrap:anywhere}
+#chainInfo{font-size:12px;color:var(--teal);overflow-wrap:anywhere}
+.textBtn{border:0;padding:3px;font-size:12px;color:var(--teal);background:transparent}
+#stage{background:#10292d;background-image:radial-gradient(#274347 1px,transparent 1px);background-size:18px 18px;color:#e8f4ed;position:relative}
+#stage .tools{position:absolute;top:15px;left:18px;right:18px;pointer-events:none}
+#badge{color:#8be9ca;font-weight:600;font-size:13px}
+#drawing{display:grid;place-items:center;padding:10px 0}
+#drawing svg{width:100%;height:clamp(420px,61vh,680px);display:block}
+#drawing [data-i]{cursor:pointer}
+#diameter{position:absolute;bottom:15px;right:18px;color:#a8c6c4;font:13px Consolas,monospace}
+#stage .legend{font-size:12px;position:absolute;bottom:15px;left:18px;color:#bdcecb}
+#detail{background:#1b3a3c;padding:10px 18px;color:#d5efea;font:13px/1.6 Consolas,"Microsoft YaHei",monospace;min-height:41px}
+#player{padding:13px 18px;display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--border)}
+#slider{min-width:40px;flex:1;accent-color:var(--teal)}
+#counter{font:13px Consolas,monospace;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:15px 20px;gap:10px}
+.stats div+div{border-left:1px solid var(--border);padding-left:18px}
+.stats strong{display:block;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+#error:not(:empty){color:#942b28;padding:12px 18px;background:#ffeded;font-size:13px}
+footer{padding-block:16px;color:var(--muted);font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:840px){main{grid-template-columns:250px 1fr;gap:10px}aside{padding:12px}.stats strong{font-size:15px}.stats div+div{padding-left:9px}.stats{padding:12px}header button{padding:7px}.tools{font-size:12px}}
+@media(max-width:690px){main{display:flex;flex-direction:column}header{flex-wrap:wrap;padding-block:12px}article,aside{width:100%}article{order:-1}#drawing svg{height: min(100vw,440px)}#drawing{padding:30px 0}#player{gap:8px}.mark small{display:none}.params{grid-template-columns:repeat(3,minmax(0,1fr))}.tools button{font-size:12px}h1{font-size:18px}#stage .legend{bottom:8px}}
+</style>
+<header>
+<div class="mark"><svg width="42" height="42" viewBox="0 0 32 32"><path d="M16 16c0 -4 6 -4 6 1c0 8 -14 8 -14 -1c0 -13 21 -13 21 0c0 16 -26 17 -26 -1" stroke="#e1fff2" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="3" cy="15" r="3" fill="#ffbe61"/></svg>
+<div><h1>赛博蚊香</h1><small>异形灯板设计助手 · 参数化布局</small></div></div>
+<div class="tools"><button id="svgOut">导出 SVG</button><button id="csvOut" class="primary">导出坐标 CSV</button></div>
+</header>
+<main>
+<aside>
+<div class="row"><h2>布局参数</h2><button id="reset" class="textBtn">恢复初始值</button></div>
+<nav><button data-shape="spiral">螺旋</button><button data-shape="ring">圆环</button><button data-shape="matrix">矩阵</button></nav>
+<div class="params" id="fields"></div>
+<div class="checks">
+<label><input id="cw" type="checkbox">顺时针生成路径</label>
+<label><input id="rev" type="checkbox">反向放置灯序</label>
+<label><input id="cap" type="checkbox">每灯预留 1 个 0603 电容</label>
+<label><input id="nums" type="checkbox" checked>显示灯珠位号数字</label>
+</div>
+<hr>
+<div class="row"><h2>灯珠顺序</h2><button id="unlink" class="textBtn">使用连续位号</button></div>
+<div id="chainInfo"></div>
+<button class="file" id="choose" style="width:100%;margin-top:8px">导入灯序 CSV</button>
+<input type="file" id="chainFile" accept=".csv" hidden>
+<p class="note">读取 index、ref 两列。沿用检查程序的灯序，重新计算摆放位置。切换形状会载入该形状的默认参数。</p>
+</aside>
+<article>
+<div id="stage">
+<div class="tools"><span id="mode"></span><span id="badge"></span></div>
+<div id="drawing"></div>
+<span class="legend">● 起点　 ┄ 灯序　 ▬ 电容</span><span id="diameter"></span>
+</div>
+<div id="detail"></div>
+<div role="status" id="error"></div>
+<div id="player"><button id="play">▶ 逐灯预览</button><input type="range" min="0" max="39" id="slider" aria-label="灯珠索引" value="0"><span id="counter"></span></div>
+<div class="stats"><div><small>灯珠 / 电容</small><strong id="totals"></strong></div><div><small>最小灯心距</small><strong id="distance"></strong></div><div><small>最小板边余量</small><strong id="margin"></strong></div></div>
+</article>
+</main>
+<footer>板心为原点，X 向右、Y 向上，角度从 +X 逆时针计。虚线仅表示灯序。检查对象为圆形板框与器件本体矩形，角度为几何切向，电容位号为建议值。实际焊盘、布线与极性仍需在 EDA 中复核。</footer>
+<script src="layout.js"></script>
+<script>
+'use strict';
+const el = id=>document.getElementById(id);
+const labels={count:'灯珠数',diameter:'板直径 · mm',radius:'外半径 · mm',inner:'内半径 · mm',turns:'圈数',angle:'起始角 · °',columns:'列数',pitch:'中心距 · mm',gap:'安全间隙 · mm',edge:'板边要求 · mm',size:'灯珠边长 · mm'};
+const names={spiral:'螺旋',ring:'圆环',matrix:'蛇形矩阵'};
+const seed=typeof initial==='undefined'?{params:settings({}),refs:null}:initial;
+let current, cfg, refs, timer, selected=0;
+function build(params,order) {
+  cfg={...params}; refs=order;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.shape===cfg.shape));
+  el('fields').innerHTML=Object.keys(cfg).filter(k=>k in labels).map(k=>
+    '<label>'+(k==='angle' && cfg.shape==='matrix'?'旋转角 · °':labels[k])+
+    '<input type="number" data-key="'+k+'" step="'+(['count','columns'].includes(k)?1:0.1)+'" value="'+cfg[k]+'"></label>').join('');
+  el('cw').parentElement.hidden=cfg.shape==='matrix';
+  el('cw').checked=!!cfg.clockwise; el('cap').checked=cfg.caps; el('rev').checked=cfg.reverse;
+  selected=0;
+  refresh();
+}
+function draw(r) {
+  const {p,leds,parts,bad}=r, R=p.diameter/2, pad=R*1.16;
+  let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[-pad,-pad,2*pad,2*pad].join(' ')+'" font-family="Consolas, monospace">';
+  s+='<title>灯板布局 · '+names[p.shape]+'</title><circle r="'+R+'" fill="#124942" stroke="#79b3a0" stroke-width=".32"/>';
+  s+='<circle r="'+Math.max(0,R-p.edge)+'" fill="none" stroke="#63998d" stroke-width=".14" stroke-dasharray=".75 .8"/>';
+  s+='<path d="M-'+R+' 0H'+R+'M0 -'+R+'V'+R+'" stroke="#35675f" stroke-width=".12"/>';
+  s+='<polyline fill="none" stroke="#98d0b8" stroke-width=".26" stroke-dasharray=".72 .54" points="'+leds.map(q=>q.x+','+(-q.y)).join(' ')+'"/>';
+  for(const q of parts) {
+    const isLed=q.ref.startsWith('LED'), warn=bad.has(q.ref), k=q.w;
+    const face=warn?'#ff756c':isLed?'#edf7eb':'#e7b879';
+    s+='<g data-i="'+q.index+'" transform="translate('+q.x+' '+(-q.y)+')"><title>'+q.ref+' · '+q.x+', '+q.y+' mm · '+q.angle+'°</title>';
+    s+='<g transform="rotate('+(-q.angle)+')"><rect x="'+(-q.w/2)+'" y="'+(-q.h/2)+'" width="'+q.w+'" height="'+q.h+'" rx="'+k*.09+'" fill="'+face+'" stroke="#092d29" stroke-width=".12"/>';
+    if(isLed) s+='<path d="M'+k*.32+' '+(-k*.46)+'h'+k*.14+'v'+k*.14+'Z" fill="#476360"/>';
+    s+='</g>';
+    if(isLed) {
+      s+='<circle class="core" r="'+k*.36+'" fill="'+(warn?'#ffd5cc':'#b1dfcc')+'"/>';
+      if(el('nums').checked) s+='<text text-anchor="middle" y="'+k*.108+'" font-size="'+k*Math.min(.34,1.03/q.ref.slice(3).length)+'" font-weight="bold" fill="#153836">'+q.ref.slice(3)+'</text>';
+      if(q.index===0) s+='<circle r="'+k*.72+'" fill="none" stroke="#ffbc5d" stroke-width=".23"/>';
+    }
+    s+='</g>';
+  }
+  return s+'</svg>';
+}
+function select(i) {
+  if(!current)return;
+  selected=i;
+  const led=current.leds[i];
+  el('slider').value=i;
+  el('counter').textContent=(i+1)+' / '+current.leds.length;
+  el('detail').textContent=led.ref+'　索引 '+i+'　X '+led.x.toFixed(2)+'　Y '+led.y.toFixed(2)+' mm　'+led.angle.toFixed(1)+'°';
+  el('drawing').querySelectorAll('.core').forEach((c,j)=>{
+    c.style.fill=j===i?'#ffb34d':(timer && j<i?'#74978b':'');
+  });
+}
+function stop() {clearInterval(timer);timer=null;el('play').textContent='▶ 逐灯预览'}
+function refresh(){
+  stop();
+  el('chainInfo').textContent=refs?'已载入 '+refs.length+' 颗 · '+refs[0]+' → '+refs.at(-1):'连续位号 · 从 LED1 开始';
+  el('unlink').hidden=!refs;
+  el('mode').textContent=names[cfg.shape]+'　/　顶视图';
+  try {
+    current=layout(cfg,refs);
+    const r=current;
+    el('drawing').innerHTML=draw(r);
+    el('diameter').textContent='Ø '+cfg.diameter+' mm';
+    el('totals').textContent=cfg.count+' / '+(cfg.caps?cfg.count:0);
+    el('margin').textContent=r.edge.toFixed(2)+' mm';
+    el('distance').textContent=r.nearest.toFixed(2)+' mm';
+    el('slider').max=cfg.count-1;
+    select(Math.min(selected,cfg.count-1));
+    el('error').textContent=r.warnings.slice(0,4).join('　')+(r.warnings.length>4?' … 请增大间距或调整尺寸。':'');
+    el('badge').textContent=r.warnings.length?r.warnings.length+' 处冲突':'✓ 几何检查通过';
+  } catch(e) {
+    current=null;
+    for (const id of ['drawing','diameter','totals','margin','distance','counter','detail']) el(id).textContent='';
+    el('error').textContent=e.message;
+    el('badge').textContent='请检查参数';
+  }
+  const blocked=!current||!!current.warnings.length;
+  el('badge').style.color=blocked?'#ff9e91':'#8be9ca';
+  for(const id of ['csvOut','svgOut']) el(id).disabled=blocked;
+  el('slider').disabled=el('play').disabled=!current;
+}
+function download(name,body,type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([body],{type}));
+  a.download=cfg.shape+'-'+cfg.count+'-'+name;
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+el('fields').oninput=e=>{cfg[e.target.dataset.key]=e.target.valueAsNumber;refresh()};
+for(const [id,key] of [['cw','clockwise'],['rev','reverse'],['cap','caps']]) el(id).onchange=e=>{cfg[key]=e.target.checked;refresh()};
+el('nums').onchange=refresh;
+el('reset').onclick=()=>{el('nums').checked=true;build(seed.params,seed.refs)};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>build(settings({shape:b.dataset.shape}),null));
+el('slider').oninput=e=>{stop();select(+e.target.value)};
+el('drawing').onclick=e=>{const g=e.target.closest('[data-i]');if(g){stop();select(+g.dataset.i)}};
+el('play').onclick=()=>{
+  if(timer){stop();select(selected);return}
+  el('play').textContent='Ⅱ 暂停预览';
+  timer=setInterval(()=>select((selected+1)%current.leds.length),180);
+};
+el('choose').onclick=()=>el('chainFile').click();
+el('chainFile').onchange=async e=>{
+  const file=e.target.files[0]; if(!file)return;
+  try {
+    const ids=readRefs(await file.text());
+    if(ids.length<2||ids.length>500) throw Error('仅支持 2 至 500 颗灯');
+    build({...cfg,count:ids.length},ids);
+  } catch(err){alert('未载入文件。'+err.message)}
+  e.target.value='';
+};
+el('unlink').onclick=()=>build(cfg,null);
+el('csvOut').onclick=()=>download('layout.csv',table(current),'text/csv;charset=utf-8');
+el('svgOut').onclick=()=>download('layout.svg',draw(current),'image/svg+xml');
+build(seed.params,seed.refs);
+</script>
+</html>
