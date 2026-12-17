@@ -1,0 +1,4 @@
+ref,din,dout
+LED1,N2,
+LED3,PA8,N1
+LED2,N9,N2
