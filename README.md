@@ -4,7 +4,7 @@
 
 **当前阶段**　从中文指令生成螺旋、圆环或矩阵布局。40 灯专用实验版把主控与接口放在底部扩展区，完成双层布线，并在嘉立创 EDA 专业版 V3 重开后通过严格 DRC。STM32 巡检程序已编译并完成缓冲区模拟检查，尚未上板。接入方式为工程文件与宿主扩展 API。
 
-[播放或下载 2 分 06 秒演示](https://raw.githubusercontent.com/montonocamarda-sudo/LCEDA-AI-LED-Designer/main/demo.mp4) · [仓库内视频](demo.mp4) · [模型与硬件验证](docs/verification.md)
+**[在 B 站观看演示（2 分 06 秒）](https://www.bilibili.com/video/BV1LHU8znEzJ/)** · [下载 MP4](https://raw.githubusercontent.com/montonocamarda-sudo/LCEDA-AI-LED-Designer/main/demo.mp4) · [仓库内视频](demo.mp4) · [模型与硬件验证](docs/verification.md)
 
 **#嘉立创EDA AI生态热身赛**　视频用实际运行数据绘制示意图并配中文合成旁白，未展示用户账号或完整工程。
 
