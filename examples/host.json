@@ -1,0 +1,7 @@
+[
+  {"case":"spiral","input":"80 毫米圆板排 40 颗灯，顺时针螺旋 2.9 圈，每灯配电容。","plan":{"shape":"spiral","count":40,"diameter":80,"clockwise":true,"turns":2.9,"caps":true},"exit":0},
+  {"case":"ring","input":"在直径 90 毫米的板上摆 24 颗灯，圆环半径 40 毫米。","plan":{"shape":"ring","count":24,"diameter":90,"radius":40},"exit":0},
+  {"case":"ring36","input":"同样是 90 毫米的板、24 颗灯，把灯环半径改到 36 毫米。","plan":{"shape":"ring","count":24,"diameter":90,"radius":36},"exit":0},
+  {"case":"dense","input":"80 毫米板上排 60 颗，螺旋 2.9 圈，不能减少灯数。","plan":{"shape":"spiral","count":60,"diameter":80,"turns":2.9},"exit":2},
+  {"case":"clarify","input":"帮我做一块好看的螺旋灯板。","plan":{"clarify":"希望放多少颗灯？"},"exit":2}
+]
