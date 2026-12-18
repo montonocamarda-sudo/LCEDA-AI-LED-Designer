@@ -2,7 +2,11 @@
 
 在这块螺旋灯板上，LED33 后面接的是 LED25。若按位号顺序编写灯效，光点就会在灯板上跳跃。当前原型沿数据网络逐颗追踪 WS2812C，把固件索引、器件位号和 PCB 坐标整理成 CSV 映射表。
 
-**当前阶段**　可检查级联、生成布局、逐灯预览，并将灯珠和电容放入嘉立创 EDA 专业版 V3 工程副本。已用原有灯板验证导入、保存和重开。官方 CLI、自动布线及固件生成尚未实现。
+**当前阶段**　从中文指令生成螺旋、圆环或矩阵布局。40 灯专用实验版把主控与接口放在底部扩展区，完成双层布线，并在嘉立创 EDA 专业版 V3 重开后通过严格 DRC。STM32 巡检程序已编译并完成缓冲区模拟检查，尚未上板。接入方式为工程文件与宿主扩展 API。
+
+[播放或下载 2 分 06 秒演示](https://raw.githubusercontent.com/montonocamarda-sudo/LCEDA-AI-LED-Designer/main/demo.mp4) · [仓库内视频](demo.mp4) · [模型与硬件验证](docs/verification.md)
+
+**#嘉立创EDA AI生态热身赛**　视频用实际运行数据绘制示意图并配中文合成旁白，未展示用户账号或完整工程。
 
 [目标验收表](docs/acceptance.md) · [测试记录](docs/verification.md) · [赛事页面](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)
 
@@ -63,7 +67,7 @@ node src/layout.js '{}' my-spiral led-map.csv
 
 第一条命令生成原工程灯序，列为索引、位号、输入网络、输出网络及 PCB 原始坐标。第二条命令只沿用前两列，按默认 40 灯参数重新生成毫米坐标。原工程数量不等于 40 时请设置 count。布局表中同一索引对应一颗 LED 和一个建议电容，原有电容位号不会自动映射。
 
-当前支持单 PCB 的 `.epru` 快照或含一个此类文件的 ZIP。只读取位号为 LED 加数字、4 脚输入和 2 脚输出的单串灯板，要求末颗输出未命名。其他封装请先核对引脚并转成 CSV。工具未解析通用 `.eprj3` 工程，也不做布线导通测试。
+当前支持单 PCB 的 `.epru` 快照或含一个此类文件的 ZIP。只读取位号为 LED 加数字、4 脚输入和 2 脚输出的单串灯板，要求末颗输出未命名。其他封装请先核对引脚并转成 CSV。也可用 `python src/folder_chain.py demo.eprj3` 只读检查同目录的单个 pcb/*.epcb2，或直接传入 .epcb2 文件。仅支持对应的逐行记录格式，未验证通用 V4 工程。
 
 ## 将布局写入工程副本
 
@@ -81,6 +85,17 @@ python src/led_eda.py "D:\示例\灯板备份.zip" my-spiral/layout.csv "D:\示�
 
 2026-12-17 在专业版 V3.2.149 中导入独立副本。40 颗灯、40 个电容的保守包络最小间距 0.298 mm，至板边最小余量 2.052 mm。通过扩展接口将 LED40 横移 1 mil，读回并恢复。保存、关闭、重开后，93 个器件的位置、角度、面别及 325 条焊盘网络均匹配，板框 180 段，另有 13 个器件待布局。此结果未覆盖丝印、机械干涉、完整 DRC 或实物通电。
 
-## 参赛话题
+## 运行 Agent、布线和固件案例
 
-#嘉立创EDA AI生态热身赛
+需要 Python 3.10+ 和 Node.js 18+。以下命令可在 PowerShell 7.3+ 或 Bash 运行。目录均使用未占用的新名称。
+
+```sh
+python src/agent.py --json '{"shape":"ring","count":24,"diameter":90,"radius":36}' demo-ring
+python src/firmware.py examples/sequence.csv demo-fw
+python -m unittest discover -s tests -v
+node --test tests/layout.test.js
+```
+
+在 Codex 中调用 [led-eda](.agents/skills/led-eda/SKILL.md)，让宿主提取参数。可选的 `--text` 模式需明确指定模型与接口。参见[五组输入与结构化输出](examples/host.json)。单独重放 JSON 不会向外发送请求。
+
+布线脚本仅适配这块 40 灯板的位号、焊盘和器件组合。它会改动板框，并隐藏副本中的位号文字。控制区采用固定坐标，走线使用网格寻路。原版和布线版的复现、工具版本、规则检查与未完成项见[验证记录](docs/verification.md)。**不要直接投板或烧录，仍需复核供电、丝印、接口装配与电平。**
